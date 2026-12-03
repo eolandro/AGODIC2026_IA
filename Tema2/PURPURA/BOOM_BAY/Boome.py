@@ -11,6 +11,7 @@ parser.add_argument("--umbral", type=float, default=0.5, help="P(B) a partir de 
 parser.add_argument("--seguro", type=float, default=0.0001, help="P(B) por debajo de la cual la celda se considera segura")
 parser.add_argument("--min", type=int, default=3, help="minimo de lecturas por deteccion")
 parser.add_argument("--max", type=int, default=15, help="maximo de lecturas por deteccion")
+parser.add_argument("--neg", type=int, default=2, help="lecturas negativas para declarar segura una casilla")
 parser.add_argument("--semilla", type=int, default=None, help="semilla para repetir resultados")
 parser.add_argument("--tablero", action="store_true", help="imprimir el tablero en cada paso")
 args = parser.parse_args()
@@ -32,7 +33,7 @@ def main():
 	BooMe = BVM.BommeVirtualMachine(
 		archivo_mapa=args.mapa, sensibilidad=args.sens, falso_positivo=args.fp,
 		umbral=args.umbral, umbral_seguro=args.seguro, min_lecturas=args.min, max_lecturas=args.max,
-		semilla=args.semilla,
+		lecturas_neg=args.neg, semilla=args.semilla,
 	)
 	print(f"Tablero leído de {args.mapa}: {len(BooMe.Mapa)}x{len(BooMe.Mapa[0])}, "
 		  f"bombas: {len(BooMe.Bombas)}")

@@ -21,7 +21,7 @@ class BommeVirtualMachine:
 
 	def __init__(self, archivo_mapa="mapa.txt", sensibilidad=0.9,
 				 falso_positivo=0.1, umbral=0.5, umbral_seguro=0.0001,
-				 min_lecturas=3, max_lecturas=15, semilla=None):
+				 min_lecturas=3, max_lecturas=15, lecturas_neg=2, semilla=None):
 		################R0,R1,R2,R3
 		self.Registros = [0, 0, 0, 0]
 		self.Instrucciones = []
@@ -38,6 +38,7 @@ class BommeVirtualMachine:
 		self.UmbralSeguro = umbral_seguro
 		self.MinLecturas = min_lecturas # evita confiar en un solo falso negativo
 		self.MaxLecturas = max_lecturas
+		self.LecturasNeg = lecturas_neg # con 2 lecturas negativas la casilla es segura
 		self.Rng = random.Random(semilla)
 		self.Prior = self.CalcularPrior()
 		self.Creencias = {}             # (x,y) -> ultima P(bomba) calculada
@@ -135,8 +136,8 @@ class BommeVirtualMachine:
 	def Detector(self, direccion):
 		"""
 		Revisa la casilla vecina y decide con Bayes si tiene bomba.
-		Fase 1 (verificacion): hasta MinLecturas lecturas; si todas son negativas
-		y la probabilidad queda muy baja -> "No hay lectura registrada".
+		Fase 1 (verificacion): hasta LecturasNeg (2) lecturas; si las dos son
+		negativas -> "No hay lectura registrada" y se detiene (solo 2 intentos).
 		Asi un solo falso negativo ya no basta para que Boome pise una bomba.
 		Fase 2 (intentos): ante un positivo se hacen los intentos, cada uno
 		actualiza P(B) con Bayes (el posterior de un intento es el prior del siguiente).
@@ -159,9 +160,10 @@ class BommeVirtualMachine:
 		p = self.Creencias.get(celda, self.Prior)
 
 		# ---- Fase 1: lecturas de verificacion (cubre falsos negativos)
+		# Con dos lecturas negativas se detiene: solo hace dos intentos, no tres
 		positivo_en = None
 		anterior = p
-		for k in range(1, self.MinLecturas + 1):
+		for k in range(1, self.LecturasNeg + 1):
 			lectura = self.LeerDetector(celda)
 			anterior = p
 			p, _, _ = self.Bayes(p, lectura)
@@ -169,7 +171,7 @@ class BommeVirtualMachine:
 				positivo_en = k
 				break
 
-		if positivo_en is None and p <= self.UmbralSeguro:
+		if positivo_en is None and p < self.Umbral:
 			self.Creencias[celda] = p
 			print("No hay lectura registrada.")
 			return 0
@@ -187,8 +189,13 @@ class BommeVirtualMachine:
 		print(f"Intento 1: {p * 100:.2f}%")
 
 		intento = 1
+		negativos = 0                   # lecturas negativas seguidas en los intentos
 		while True:
 			intento += 1
+			# Dos negativos seguidos: ya no se hace otro intento, decide con Bayes
+			if negativos >= self.LecturasNeg:
+				print(f"Boom obtuvo {self.NumeroEnLetra(negativos)} lecturas negativas seguidas, deja de revisar.")
+				break
 			if intento > self.MinLecturas:
 				if intento == self.MinLecturas + 1:
 					print(f"Boom terminó los {self.NumeroEnLetra(self.MinLecturas)} intentos.")
@@ -206,6 +213,9 @@ class BommeVirtualMachine:
 			p, _, _ = self.Bayes(p, lectura)
 			if lectura:
 				self.Positivos.append((celda, intento, anterior, p))
+				negativos = 0           # un positivo reinicia la cuenta
+			else:
+				negativos += 1
 			tipo = "positiva" if lectura else "negativa"
 			print(f"Intento {intento}: probabilidad de bomba = {p * 100:.2f}%  (lectura {tipo})")
 
