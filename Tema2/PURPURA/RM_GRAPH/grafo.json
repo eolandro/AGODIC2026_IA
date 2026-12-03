@@ -80,24 +80,9 @@
         },
 
         "16": {
-            "tipo": "pregunta",
-            "texto": "¿El triángulo tiene un ángulo mayor de 90 grados?",
-            "transiciones": {
-                "si": "17",
-                "no": "18"
-            }
-        },
-
-        "17": {
             "tipo": "resultado",
             "figura": "Triángulo obtusángulo"
         },
-
-        "18": {
-            "tipo": "resultado",
-            "figura": "Triángulo no contemplado en las figuras solicitadas"
-        },
-
 
         "20": {
             "tipo": "pregunta",
