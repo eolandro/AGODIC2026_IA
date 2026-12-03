@@ -33,11 +33,11 @@ def obtener_clasificaciones_reales(resultados):
     print("       CLASIFICACIÓN DEL SUPERVISOR")
 
     print("Ahora el supervisor debe indicar la clasificación REAL de cada mensaje.")
-    print("IMPORTANTE: no se modifica la clasificación realizada por el sistema.")
+    
     for resultado in resultados:
         print(f"MENSAJE {resultado['id']}")
         print(f"Mensaje: {resultado['mensaje']}")
-        print(f"Clasificación del sistema: {resultado['clasificacion']}")
+        #print(f"Clasificación del sistema: {resultado['clasificacion']}")
         clasificacion_real = solicitar_clasificacion()
         evaluaciones.append({"id": resultado["id"],"mensaje":resultado["mensaje"],"prediccion":resultado["clasificacion"],"clasificacion_real":clasificacion_real})
     return evaluaciones
