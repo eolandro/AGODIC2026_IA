@@ -1,0 +1,42 @@
+[
+    {
+        "Animal": "PERRO",
+        "Caracteristica": "LEAL"
+    },
+    {
+        "Animal": "MARIPOSA",
+        "Caracteristica": "VUELA"
+    },
+    {
+        "Animal": "GATO",
+        "Caracteristica": "BIGOTES"
+    },
+    {
+        "Animal": "TUZA",
+        "Caracteristica": "D,G"
+    },
+    {
+        "Animal": "Conejo",
+        "Caracteristica": "SALTA"
+    },
+    {
+        "Animal": "CAPIBARA",
+        "Caracteristica": "TRANQUILO"
+    },
+    {
+        "Animal": "ORNITORRINCO",
+        "Caracteristica": "PONE HUEVOS"
+    },
+    {
+        "Animal": "CABALLO",
+        "Caracteristica": "GALOPA"
+    },
+    {
+        "Animal": "Mamut",
+        "Caracteristica": "COLMILLOS LARGOS"
+    },
+    {
+        "Animal": "TORTUGA",
+        "Caracteristica": "LENTITUD"
+    }
+]
