@@ -1,22 +1,24 @@
-"""R008: buscar una bomba con A*, leyendo el tablero desde un archivo."""
+"""R008: buscar una bomba con A*, leyendo un tablero de 10x10 desde un archivo JSON."""
 
 import heapq
+import json
 from pathlib import Path
+
+TAMANO = 10
 
 
 def validar_tablero(tablero):
-    if not tablero or not tablero[0]:
-        raise ValueError("El tablero esta vacio.")
+    if not isinstance(tablero, list) or len(tablero) != TAMANO:
+        raise ValueError(f"El tablero debe tener {TAMANO} filas.")
 
-    ancho = len(tablero[0])
     inicios = []
     bombas = []
-    for fila in range(len(tablero)):
-        if len(tablero[fila]) != ancho:
-            raise ValueError("Todas las filas deben tener el mismo largo.")
-        for columna in range(ancho):
+    for fila in range(TAMANO):
+        if not isinstance(tablero[fila], list) or len(tablero[fila]) != TAMANO:
+            raise ValueError(f"La fila {fila} debe ser una lista de {TAMANO} casillas.")
+        for columna in range(TAMANO):
             simbolo = tablero[fila][columna]
-            if simbolo not in "IB#.":
+            if simbolo not in ("I", "B", "#", "."):
                 raise ValueError("Solo se permiten I, B, # y . en el tablero.")
             if simbolo == "I":
                 inicios.append((fila, columna))
@@ -29,7 +31,8 @@ def validar_tablero(tablero):
 
 
 def leer_tablero(archivo):
-    tablero = Path(archivo).read_text(encoding="utf-8").splitlines()
+    # El JSON es una matriz: lista de 10 filas, cada fila es una lista de 10 casillas.
+    tablero = json.loads(Path(archivo).read_text(encoding="utf-8"))
     inicio, bomba = validar_tablero(tablero)
     return tablero, inicio, bomba
 
@@ -59,7 +62,7 @@ def a_estrella(tablero, inicio, meta):
         fila, columna = actual
         for df, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             f, c = fila + df, columna + dc
-            if not (0 <= f < len(tablero) and 0 <= c < len(tablero[0])):
+            if not (0 <= f < TAMANO and 0 <= c < TAMANO):
                 continue
             if tablero[f][c] == "#":
                 continue
@@ -74,28 +77,31 @@ def a_estrella(tablero, inicio, meta):
     return None
 
 
+def imprimir(matriz):
+    for fila in matriz:
+        print(" ".join(fila))
+
+
 def main():
     print("BUSQUEDA DE UNA BOMBA CON A*")
     print("I = inicio, B = bomba, # = pared, . = libre, * = camino")
-    archivo = Path(__file__).with_name("tablero.txt")
+    archivo = Path(__file__).with_name("tablero.json")
     try:
         tablero, inicio, bomba = leer_tablero(archivo)
-    except (OSError, UnicodeError, ValueError) as error:
+    except (OSError, UnicodeError, ValueError) as error:  # JSONDecodeError es ValueError
         print("No se pudo leer el tablero:", error)
         return
 
     camino = a_estrella(tablero, inicio, bomba)
     if camino is None:
-        for fila in tablero:
-            print(fila)
+        imprimir(tablero)
         print("No hay un camino hasta la bomba.")
         return
 
-    dibujo = [list(fila) for fila in tablero]
+    dibujo = [fila[:] for fila in tablero]
     for fila, columna in camino[1:-1]:
         dibujo[fila][columna] = "*"
-    for fila in dibujo:
-        print("".join(fila))
+    imprimir(dibujo)
     print("Bomba encontrada en", len(camino) - 1, "pasos.")
 
 

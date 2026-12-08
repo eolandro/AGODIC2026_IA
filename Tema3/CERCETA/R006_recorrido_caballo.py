@@ -1,5 +1,5 @@
-"""R006: recorrer las 64 casillas de un tablero 8x8 sin repetir."""
 
+"""R006: recorrer las 64 casillas de un tablero 8x8 sin repetir."""
 
 SALTOS = ((2, 1), (1, 2), (-1, 2), (-2, 1),
           (-2, -1), (-1, -2), (1, -2), (2, -1))
@@ -37,12 +37,22 @@ def recorrer(tablero, fila, columna, paso):
 
 def main():
     print("RECORRIDO DEL CABALLO EN TABLERO 8x8")
+
+    # Solicitar la casilla inicial
+    fila = int(input("Ingresa la fila inicial (1-8): ")) - 1
+    columna = int(input("Ingresa la columna inicial (1-8): ")) - 1
+
+    if not (0 <= fila < 8 and 0 <= columna < 8):
+        print("Casilla no valida. Debes ingresar valores del 1 al 8.")
+        return
+
     tablero = [[0] * 8 for _ in range(8)]
-    if recorrer(tablero, 0, 0, 1):
-        for fila in tablero:
-            print(" ".join(f"{paso:2}" for paso in fila))
+
+    if recorrer(tablero, fila, columna, 1):
+        for fila_tablero in tablero:
+            print(" ".join(f"{paso:2}" for paso in fila_tablero))
         print("Los numeros indican el orden de las 64 visitas.")
-        print("El recorrido empieza en la esquina superior izquierda (1).")
+        print("El recorrido comienza en la casilla seleccionada.")
     else:
         print("No se encontro un recorrido.")
 

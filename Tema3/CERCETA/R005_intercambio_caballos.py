@@ -12,18 +12,18 @@ SALTOS = ((2, 1), (2, -1), (-2, 1), (-2, -1),
 
 
 def destinos_caballo(casilla):
-    fila, columna = divmod(casilla, 6)
+    fila, columna = divmod(casilla, 3)
     destinos = []
     for df, dc in SALTOS:
         nueva_fila, nueva_columna = fila + df, columna + dc
-        if 0 <= nueva_fila < 6 and 0 <= nueva_columna < 6:
-            destinos.append(nueva_fila * 6 + nueva_columna)
+        if 0 <= nueva_fila < 3 and 0 <= nueva_columna < 3:
+            destinos.append(nueva_fila * 3 + nueva_columna)
     return destinos
 
 
 def resolver(inicio, meta):
     # Un estado contiene las dos casillas blancas y las dos negras.
-    movimientos = [destinos_caballo(c) for c in range(36)]
+    movimientos = [destinos_caballo(c) for c in range(9)]
     pendientes = deque([inicio])
     anterior = {inicio: None}
 
@@ -55,10 +55,10 @@ def resolver(inicio, meta):
 
 
 def mostrar(estado):
-    for fila in range(6):
+    for fila in range(3):
         linea = []
-        for columna in range(6):
-            casilla = fila * 6 + columna
+        for columna in range(3):
+            casilla = fila * 3 + columna
             simbolo = "."
             if casilla in estado[0]:
                 simbolo = "B"
@@ -69,11 +69,11 @@ def mostrar(estado):
 
 
 def main():
-    inicio = ((0, 5), (30, 35))
+    inicio = ((0, 2), (6, 8))
     meta = (inicio[1], inicio[0])
     print("INTERCAMBIO DE CABALLOS: B = blanco, N = negro")
     print("Inicio: blancos arriba y negros abajo, en las esquinas.")
-    print("Buscando por anchura...")
+    
     camino = resolver(inicio, meta)
     if camino is None:
         print("No se encontro una solucion.")
