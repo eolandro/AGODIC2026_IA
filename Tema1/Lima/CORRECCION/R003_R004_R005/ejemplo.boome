@@ -1,0 +1,22 @@
+R0 = #0001
+ciclo R0
+R1 = sensor der
+Si R1
+R0 = R0 + #0001
+FinSi
+R1 = R1 + #0001
+Si R1
+der
+FinSi
+finciclo
+R0 = #0001
+ciclo R0
+R1 = sensor abajo
+Si R1
+R0 = R0 + #0001
+FinSi
+R1 = R1 + #0001
+Si R1
+abajo
+FinSi
+finciclo
