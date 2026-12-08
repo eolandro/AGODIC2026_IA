@@ -1,25 +1,23 @@
 from collections import deque
 
-N = 6  # tamaño del tablero
+N = 3  
 
-# Los 8 movimientos en "L" del caballo
 MOVIMIENTOS = [(2, 1), (1, 2), (-1, 2), (-2, 1),
                (-2, -1), (-1, -2), (1, -2), (2, -1)]
 
-INICIO = (frozenset({(0, 0), (0, 5)}), frozenset({(5, 0), (5, 5)}))
-META = (frozenset({(5, 0), (5, 5)}), frozenset({(0, 0), (0, 5)}))
+INICIO = (frozenset({(0, 0), (0, 2)}), frozenset({(2, 0), (2, 2)}))
+META = (frozenset({(2, 0), (2, 2)}), frozenset({(0, 0), (0, 2)}))
 
 
 def nombre_casilla(casilla):
-    """Convierte (fila, col) en notación de ajedrez: (0,0) -> a6."""
     fila, col = casilla
-    return f"{'abcdef'[col]}{N - fila}"
+    return f"{'abc'[col]}{N - fila}"
 
 
 def dibujar(estado):
     blancos, negros = estado
-    print("     a b c d e f")
-    print("    +------------")
+    print("     a b c")
+    print("    +------")
     for f in range(N):
         fila = ""
         for c in range(N):
@@ -33,8 +31,6 @@ def dibujar(estado):
 
 
 def sucesores(estado):
-    """Genera todos los estados a los que se llega con un movimiento.
-    Regresa tuplas (nuevo_estado, descripción_del_movimiento)."""
     blancos, negros = estado
     ocupadas = blancos | negros
     resultado = []
@@ -54,10 +50,9 @@ def sucesores(estado):
 
 
 def bfs(inicio, meta):
-    """Búsqueda Primero en Anchura. Regresa la lista de movimientos y el
-    número de estados explorados."""
+
     cola = deque([inicio])
-    padre = {inicio: None}   # padre[estado] = (estado_anterior, movimiento)
+    padre = {inicio: None}   
     explorados = 0
 
     while cola:
@@ -83,7 +78,7 @@ def bfs(inicio, meta):
 
 def main():
     print("=" * 50)
-    print("  PROBLEMA DE LOS CABALLOS 1 (tablero 6x6)")
+    print("  PROBLEMA DE LOS CABALLOS 1 (tablero 3x3)")
     print("=" * 50)
     print("B = caballo blanco, N = caballo negro\n")
     print("Estado inicial:")
@@ -91,7 +86,7 @@ def main():
     print("\nEstado meta (los caballos intercambian lugares):")
     dibujar(META)
 
-    print("\nBuscando solución con BFS (puede tardar unos segundos)...")
+    print("\nBuscando solución con BFS...")
     camino, explorados = bfs(INICIO, META)
 
     if camino is None:

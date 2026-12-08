@@ -10,20 +10,25 @@ def leer_tablero(ruta):
         return json.load(archivo)
 
 
-def crear_mapa(datos):
-    """Mapa de caracteres: '.' libre, 'X' obstáculo, 'R' robot, 'B' bomba."""
-    mapa = [["."] * datos["columnas"] for _ in range(datos["filas"])]
-    for fila, columna in datos["obstaculos"]:
-        mapa[fila][columna] = "X"
-    rf, rc = datos["robot"]
-    bf, bc = datos["bomba"]
-    mapa[rf][rc] = "R"
-    mapa[bf][bc] = "B"
-    return mapa
+def crear_mapa(tablero):
+    mapa = []
+    inicio = meta = None
+    for i, fila in enumerate(tablero):
+        nueva = []
+        for j, celda in enumerate(fila):
+            celda = str(celda).upper()
+            if celda == "R":
+                inicio = (i, j)
+            elif celda == "B":
+                meta = (i, j)
+            elif celda == "0":
+                celda = "."
+            nueva.append(celda)
+        mapa.append(nueva)
+    return mapa, inicio, meta
 
 
 def heuristica(casilla, meta):
-    """Distancia Manhattan."""
     return abs(casilla[0] - meta[0]) + abs(casilla[1] - meta[1])
 
 
@@ -36,9 +41,6 @@ def vecinos(mapa, casilla):
 
 
 def a_estrella(mapa, inicio, meta):
-    """Regresa (camino, casillas_expandidas)."""
-    # Cada elemento de la lista abierta: (f, h, contador, casilla)
-    # el contador desempata para que heapq no compare tuplas de casillas
     contador = 0
     abierta = [(heuristica(inicio, meta), heuristica(inicio, meta), contador, inicio)]
     g = {inicio: 0}
@@ -96,7 +98,6 @@ def imprimir_tablero(mapa, titulo, camino=None):
 
 
 def imprimir_heuristica(mapa, meta):
-    """Tabla con h(n) en cada casilla libre, como en el pizarrón."""
     print("\n======== HEURÍSTICA h(n): saltos para llegar a B ========")
     print("     " + "".join(f"{c:>3}" for c in range(len(mapa[0]))))
     for i, fila in enumerate(mapa):
@@ -109,15 +110,15 @@ def imprimir_heuristica(mapa, meta):
         print(f" {i:>2}  " + "".join(celdas))
 
 
-def validar(datos):
-    filas, columnas = datos["filas"], datos["columnas"]
-    obstaculos = {tuple(o) for o in datos["obstaculos"]}
-    for nombre in ("robot", "bomba"):
-        f, c = datos[nombre]
-        if not (0 <= f < filas and 0 <= c < columnas):
-            return f"La posición de '{nombre}' está fuera del tablero."
-        if (f, c) in obstaculos:
-            return f"La posición de '{nombre}' está sobre un obstáculo."
+def validar(tablero):
+    if not tablero or any(len(fila) != len(tablero[0]) for fila in tablero):
+        return "Todas las filas del tablero deben tener el mismo número de casillas."
+    celdas = [str(c).upper() for fila in tablero for c in fila]
+    for c in celdas:
+        if c not in ("0", "X", "R", "B"):
+            return f"Símbolo no válido en el tablero: '{c}'. Usa 0, X, R o B."
+    if celdas.count("R") != 1 or celdas.count("B") != 1:
+        return "El tablero debe tener exactamente un robot (R) y una bomba (B)."
     return None
 
 
@@ -126,20 +127,19 @@ def main():
     parser.add_argument("Tablero", nargs="?", default="tablero.json")
     args = parser.parse_args()
 
-    datos = leer_tablero(args.Tablero)
-    error = validar(datos)
+    tablero = leer_tablero(args.Tablero)
+    error = validar(tablero)
     if error:
         print(error)
         return
 
-    mapa = crear_mapa(datos)
-    inicio = tuple(datos["robot"])
-    meta = tuple(datos["bomba"])
+    mapa, inicio, meta = crear_mapa(tablero)
+    obstaculos = sum(fila.count("X") for fila in mapa)
 
     print("**************************************************")
     print("              INICIANDO BOOM  -  A*               ")
     print("**************************************************")
-    print(f"Robot (R) en {inicio} | Bomba (B) en {meta} | Obstáculos (X): {len(datos['obstaculos'])}")
+    print(f"Robot (R) en {inicio} | Bomba (B) en {meta} | Obstáculos (X): {obstaculos}")
     imprimir_tablero(mapa, "TABLERO INICIAL")
     imprimir_heuristica(mapa, meta)
 
