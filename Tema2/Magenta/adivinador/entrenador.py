@@ -1,213 +1,154 @@
+"""
+entrenador.py
+Paso 2 de "Adivina quién": a cada característica le asigna un peso
+binario (potencia de 2), captura si cada animal la tiene (1) o no (0)
+y suma los pesos. Si dos animales quedan con la misma suma, pide una
+característica nueva para desempatarlos. El resultado se guarda en
+tabla_pesos.json
+"""
 import json
-import math
-from pathlib import Path
 
-ARCHIVO_DATOS = Path("datos_animales.json")
-ARCHIVO_MODELO = Path("modelo_entrenado.json")
+ARCHIVO_ENTRADA = "animales.json"
+ARCHIVO_SALIDA = "tabla_pesos.json"
 
 
-def entropia(animales):
-    """
-    Calcula la entropía considerando cada animal como una clase.
-    """
-
-    total = len(animales)
-
-    if total == 0:
-        return 0.0
-
-    probabilidad = 1 / total
-
-    return -total * probabilidad * math.log2(probabilidad)
+def cargar_datos():
+    try:
+        with open(ARCHIVO_ENTRADA, encoding="utf-8") as f:
+            datos = json.load(f)
+    except FileNotFoundError:
+        print(f"No existe '{ARCHIVO_ENTRADA}'. Ejecuta primero inicializador.py")
+        return None, None
+    return datos["animales"], datos["caracteristicas"]
 
 
-def entropia_binaria(animales, atributo):
-    """
-    Calcula la entropía de una pregunta binaria.
-    """
-
-    if not animales:
-        return 0.0
-
-    positivos = [
-        animal for animal in animales
-        if animal["atributos"].get(atributo, False)
-    ]
-
-    negativos = [
-        animal for animal in animales
-        if not animal["atributos"].get(atributo, False)
-    ]
-
-    total = len(animales)
-    resultado = 0.0
-
-    for grupo in [positivos, negativos]:
-        if len(grupo) == 0:
-            continue
-
-        proporcion = len(grupo) / total
-        resultado += proporcion * entropia(grupo)
-
-    return resultado
+def calcular_pesos(n):
+    # La primera característica es el bit más significativo: 2^(n-1) ... 2^0
+    return [1 << (n - 1 - i) for i in range(n)]
 
 
-def ganancia_informacion(animales, atributo):
-    """
-    Ganancia = entropía actual - entropía resultante.
-    """
-
-    return entropia(animales) - entropia_binaria(animales, atributo)
-
-
-def calcular_preguntas(animales, caracteristicas):
-    resultados = []
-
-    for caracteristica in caracteristicas:
-        clave = caracteristica["clave"]
-
-        ganancia = ganancia_informacion(animales, clave)
-
-        positivos = sum(
-            1 for animal in animales
-            if animal["atributos"].get(clave, False)
-        )
-
-        negativos = len(animales) - positivos
-
-        resultados.append({
-            "clave": clave,
-            "descripcion": caracteristica["descripcion"],
-            "peso": caracteristica["peso"],
-            "ganancia": round(ganancia, 6),
-            "positivos": positivos,
-            "negativos": negativos
-        })
-
-    resultados.sort(
-        key=lambda pregunta: pregunta["ganancia"],
-        reverse=True
-    )
-
-    return resultados
+def preguntar_si_no(mensaje):
+    while True:
+        r = input(f"{mensaje} [1=Sí / 0=No]: ").strip()
+        if r in ("0", "1"):
+            return int(r)
+        print("  -> Solo se acepta 1 o 0.")
 
 
-def construir_arbol(animales, caracteristicas, usadas=None):
-    """
-    Construye recursivamente un árbol de decisión.
-    """
+def capturar_matriz(animales, caracteristicas):
+    matriz = {}
+    for animal in animales:
+        print(f"\n--- {animal.upper()} ---")
+        matriz[animal] = [
+            preguntar_si_no(f"  ¿{animal} tiene/es '{c}'?") for c in caracteristicas
+        ]
+    return matriz
 
-    if usadas is None:
-        usadas = []
 
-    if len(animales) == 1:
-        return {
-            "tipo": "animal",
-            "animal": animales[0]["nombre"]
-        }
-
-    if len(animales) == 0:
-        return {
-            "tipo": "sin_resultado"
-        }
-
-    disponibles = [
-        caracteristica
-        for caracteristica in caracteristicas
-        if caracteristica["clave"] not in usadas
-    ]
-
-    if not disponibles:
-        return {
-            "tipo": "empate",
-            "animales": [animal["nombre"] for animal in animales]
-        }
-
-    preguntas = calcular_preguntas(animales, disponibles)
-    mejor = preguntas[0]
-
-    clave = mejor["clave"]
-
-    positivos = [
-        animal for animal in animales
-        if animal["atributos"].get(clave, False)
-    ]
-
-    negativos = [
-        animal for animal in animales
-        if not animal["atributos"].get(clave, False)
-    ]
-
-    nuevas_usadas = usadas + [clave]
-
+def sumar_pesos(matriz, pesos):
     return {
-        "tipo": "pregunta",
-        "clave": clave,
-        "descripcion": mejor["descripcion"],
-        "ganancia": mejor["ganancia"],
-        "si": construir_arbol(
-            positivos,
-            caracteristicas,
-            nuevas_usadas
-        ),
-        "no": construir_arbol(
-            negativos,
-            caracteristicas,
-            nuevas_usadas
-        )
+        animal: sum(bit * peso for bit, peso in zip(fila, pesos))
+        for animal, fila in matriz.items()
     }
 
 
-def imprimir_ranking(preguntas):
-    print("\nRanking de preguntas:")
-    print("-" * 75)
-    print(
-        f"{'Pregunta':30} "
-        f"{'Sí':>5} "
-        f"{'No':>5} "
-        f"{'Ganancia':>12}"
-    )
-    print("-" * 75)
+def buscar_empate(totales):
+    grupos = {}
+    for animal, total in totales.items():
+        grupos.setdefault(total, []).append(animal)
+    for total, grupo in grupos.items():
+        if len(grupo) > 1:
+            return total, grupo
+    return None, []
 
-    for pregunta in preguntas:
-        print(
-            f"{pregunta['descripcion']:30} "
-            f"{pregunta['positivos']:>5} "
-            f"{pregunta['negativos']:>5} "
-            f"{pregunta['ganancia']:>12.6f}"
-        )
+
+def pedir_nueva_caracteristica(caracteristicas):
+    while True:
+        nueva = input("  Nueva característica (palabra clave): ").strip()
+        if not nueva:
+            print("  -> No puede quedar vacía.")
+        elif nueva.lower() in [c.lower() for c in caracteristicas]:
+            print("  -> Esa característica ya existe.")
+        else:
+            return nueva
+
+
+def resolver_empates(animales, caracteristicas, matriz):
+    pesos = calcular_pesos(len(caracteristicas))
+    totales = sumar_pesos(matriz, pesos)
+
+    while True:
+        print("\nSumas actuales:")
+        for animal in animales:
+            print(f"  {animal:<14}{totales[animal]:>8}")
+
+        valor, empatados = buscar_empate(totales)
+        if not empatados:
+            print("\nSin empates: cada animal tiene una suma única.")
+            return pesos, totales
+
+        print(f"\n[!] Empate en {valor}: {', '.join(empatados)}")
+        print("    Agrega una característica que los diferencie.")
+        nueva = pedir_nueva_caracteristica(caracteristicas)
+
+        # La nueva se agrega al inicio para que tenga el peso más alto
+        caracteristicas.insert(0, nueva)
+        for animal in animales:
+            matriz[animal].insert(0, preguntar_si_no(f"  ¿{animal} tiene/es '{nueva}'?"))
+
+        pesos = calcular_pesos(len(caracteristicas))
+        totales = sumar_pesos(matriz, pesos)
+
+
+def imprimir_tabla(animales, caracteristicas, pesos, matriz, totales):
+    columnas = [f"C{i + 1}" for i in range(len(caracteristicas))]
+    ancho = 4
+
+    print("\n" + "#" * 70)
+    print("  TABLA FINAL DE ENTRENAMIENTO")
+    print("#" * 70)
+    print(f"{'Animal':<14}" + "".join(f"{c:>{ancho}}" for c in columnas) + f"{'Suma':>9}")
+    print("." * (14 + ancho * len(columnas) + 9))
+    for animal in animales:
+        fila = "".join(f"{bit:>{ancho}}" for bit in matriz[animal])
+        print(f"{animal:<14}{fila}{totales[animal]:>9}")
+
+    print("\nClave de columnas:")
+    for col, carac, peso in zip(columnas, caracteristicas, pesos):
+        print(f"  {col:<4} {carac:<20} peso = {peso}")
+
+
+def guardar(caracteristicas, pesos, matriz, totales):
+    modelo = {
+        "caracteristicas": caracteristicas,
+        "pesos": pesos,
+        "respuestas": matriz,
+        "totales": totales,
+    }
+    with open(ARCHIVO_SALIDA, "w", encoding="utf-8") as f:
+        json.dump(modelo, f, indent=4, ensure_ascii=False)
 
 
 def main():
-    if not ARCHIVO_DATOS.exists():
-        print("Error: primero ejecuta inicializador.py")
+    animales, caracteristicas = cargar_datos()
+    if animales is None:
         return
 
-    datos = json.loads(
-        ARCHIVO_DATOS.read_text(encoding="utf-8")
-    )
+    print("=" * 45)
+    print("   ADIVINA QUIÉN  |  Entrenamiento")
+    print("=" * 45)
+    print(f"Animales: {', '.join(animales)}")
 
-    animales = datos["animales"]
-    caracteristicas = datos["caracteristicas"]
+    print("\nPeso de cada característica:")
+    for carac, peso in zip(caracteristicas, calcular_pesos(len(caracteristicas))):
+        print(f"  {carac:<20}{peso:>8}")
 
-    entropia_inicial = entropia(animales)
-    ranking = calcular_preguntas(animales, caracteristicas)
-    arbol = construir_arbol(animales, caracteristicas)
+    matriz = capturar_matriz(animales, caracteristicas)
+    pesos, totales = resolver_empates(animales, caracteristicas, matriz)
 
-    modelo = {
-        "entropia_inicial": round(entropia_inicial, 6),
-        "ranking_inicial": ranking,
-        "arbol": arbol
-    }
-
-    ARCHIVO_MODELO.write_text(
-        json.dumps(modelo, indent=4, ensure_ascii=False),
-        encoding="utf-8"
-    )
-
-    print(f"Entropía inicial: {entropia_inicial:.6f}")
-    imprimir_ranking(ranking)
-    print(f"\nModelo guardado en: {ARCHIVO_MODELO}")
+    imprimir_tabla(animales, caracteristicas, pesos, matriz, totales)
+    guardar(caracteristicas, pesos, matriz, totales)
+    print(f"\nModelo guardado en '{ARCHIVO_SALIDA}'.")
 
 
 if __name__ == "__main__":

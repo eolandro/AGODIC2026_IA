@@ -1,209 +1,70 @@
+"""
+inicializador.py
+Paso 1 de "Adivina quién": registra los animales y una característica
+distintiva por cada uno, y los guarda en animales.json
+"""
 import json
-from pathlib import Path
 
-ARCHIVO_DATOS = Path("datos_animales.json")
-
-CARACTERISTICAS = [
-    ("granja", "Se encuentra en granja", 2048),
-    ("cola_larga", "Tiene cola larga", 1024),
-    ("leal", "Es leal", 512),
-    ("vuela", "Vuela", 256),
-    ("bigotes", "Tiene bigotes", 128),
-    ("dientes_grandes", "Tiene dientes grandes", 64),
-    ("salta", "Salta", 32),
-    ("tranquilidad", "Es tranquilo", 16),
-    ("pone_huevos", "Pone huevos", 8),
-    ("galopa", "Galopa", 4),
-    ("colmillos_largos", "Tiene colmillos largos", 2),
-    ("lenta", "Es lenta", 1),
-]
-
-ANIMALES = {
-    "perro": {
-        "granja": True,
-        "cola_larga": True,
-        "leal": True,
-        "vuela": False,
-        "bigotes": True,
-        "dientes_grandes": False,
-        "salta": True,
-        "tranquilidad": False,
-        "pone_huevos": False,
-        "galopa": False,
-        "colmillos_largos": True,
-        "lenta": False,
-    },
-    "mariposa": {
-        "granja": True,
-        "cola_larga": False,
-        "leal": False,
-        "vuela": True,
-        "bigotes": False,
-        "dientes_grandes": False,
-        "salta": False,
-        "tranquilidad": True,
-        "pone_huevos": True,
-        "galopa": False,
-        "colmillos_largos": False,
-        "lenta": False,
-    },
-    "gato": {
-        "granja": True,
-        "cola_larga": True,
-        "leal": False,
-        "vuela": False,
-        "bigotes": True,
-        "dientes_grandes": False,
-        "salta": True,
-        "tranquilidad": True,
-        "pone_huevos": False,
-        "galopa": False,
-        "colmillos_largos": False,
-        "lenta": False,
-    },
-    "tuza": {
-        "granja": False,
-        "cola_larga": True,
-        "leal": False,
-        "vuela": False,
-        "bigotes": True,
-        "dientes_grandes": True,
-        "salta": True,
-        "tranquilidad": True,
-        "pone_huevos": False,
-        "galopa": False,
-        "colmillos_largos": False,
-        "lenta": False,
-    },
-    "conejo": {
-        "granja": True,
-        "cola_larga": False,
-        "leal": False,
-        "vuela": False,
-        "bigotes": True,
-        "dientes_grandes": True,
-        "salta": True,
-        "tranquilidad": True,
-        "pone_huevos": False,
-        "galopa": False,
-        "colmillos_largos": False,
-        "lenta": False,
-    },
-    "capibara": {
-        "granja": False,
-        "cola_larga": False,
-        "leal": False,
-        "vuela": False,
-        "bigotes": True,
-        "dientes_grandes": True,
-        "salta": True,
-        "tranquilidad": True,
-        "pone_huevos": False,
-        "galopa": False,
-        "colmillos_largos": False,
-        "lenta": False,
-    },
-    "ornitorrinco": {
-        "granja": False,
-        "cola_larga": True,
-        "leal": False,
-        "vuela": False,
-        "bigotes": False,
-        "dientes_grandes": False,
-        "salta": False,
-        "tranquilidad": True,
-        "pone_huevos": True,
-        "galopa": False,
-        "colmillos_largos": False,
-        "lenta": False,
-    },
-    "caballo": {
-        "granja": True,
-        "cola_larga": True,
-        "leal": True,
-        "vuela": False,
-        "bigotes": True,
-        "dientes_grandes": True,
-        "salta": True,
-        "tranquilidad": False,
-        "pone_huevos": False,
-        "galopa": True,
-        "colmillos_largos": False,
-        "lenta": False,
-    },
-    "mamut": {
-        "granja": False,
-        "cola_larga": True,
-        "leal": False,
-        "vuela": False,
-        "bigotes": False,
-        "dientes_grandes": False,
-        "salta": False,
-        "tranquilidad": False,
-        "pone_huevos": False,
-        "galopa": False,
-        "colmillos_largos": True,
-        "lenta": False,
-    },
-    "tortuga": {
-        "granja": False,
-        "cola_larga": False,
-        "leal": False,
-        "vuela": False,
-        "bigotes": False,
-        "dientes_grandes": False,
-        "salta": False,
-        "tranquilidad": True,
-        "pone_huevos": True,
-        "galopa": False,
-        "colmillos_largos": False,
-        "lenta": True,
-    },
-}
+ARCHIVO_SALIDA = "animales.json"
 
 
-def calcular_valor(animal):
-    valor = 0
+def pedir_entero(mensaje):
+    while True:
+        valor = input(mensaje).strip()
+        if valor.isdigit() and int(valor) > 0:
+            return int(valor)
+        print("  -> Escribe un número entero mayor que 0.")
 
-    for clave, descripcion, peso in CARACTERISTICAS:
-        if animal.get(clave, False):
-            valor += peso
 
-    return valor
+def pedir_texto_unico(mensaje, ya_registrados):
+    while True:
+        texto = input(mensaje).strip()
+        if not texto:
+            print("  -> El campo no puede quedar vacío.")
+        elif texto.lower() in [t.lower() for t in ya_registrados]:
+            print("  -> Ese valor ya está registrado, prueba con otro.")
+        else:
+            return texto
+
+
+def registrar_animales():
+    cantidad = pedir_entero("¿Cuántos animales vas a registrar? ")
+    animales = []
+    for n in range(1, cantidad + 1):
+        animales.append(pedir_texto_unico(f"  Animal #{n}: ", animales))
+    return animales
+
+
+def registrar_caracteristicas(animales):
+    print("\nAhora escribe una característica que distinga a cada animal.")
+    print("Usa solo la palabra clave (ej. 'Plumas', 'Salta', 'Bigotes').\n")
+    caracteristicas = []
+    for animal in animales:
+        caracteristicas.append(
+            pedir_texto_unico(f"  Característica de {animal}: ", caracteristicas)
+        )
+    return caracteristicas
+
+
+def guardar(animales, caracteristicas):
+    datos = {"animales": animales, "caracteristicas": caracteristicas}
+    with open(ARCHIVO_SALIDA, "w", encoding="utf-8") as f:
+        json.dump(datos, f, indent=4, ensure_ascii=False)
 
 
 def main():
-    datos = {
-        "caracteristicas": [
-            {
-                "clave": clave,
-                "descripcion": descripcion,
-                "peso": peso
-            }
-            for clave, descripcion, peso in CARACTERISTICAS
-        ],
-        "animales": []
-    }
+    print("=" * 45)
+    print("   ADIVINA QUIÉN  |  Registro de datos")
+    print("=" * 45)
 
-    for nombre, atributos in ANIMALES.items():
-        animal = {
-            "nombre": nombre,
-            "atributos": atributos,
-            "valor_agregado": calcular_valor(atributos)
-        }
+    animales = registrar_animales()
+    print(f"\nAnimales registrados ({len(animales)}): {', '.join(animales)}")
 
-        datos["animales"].append(animal)
+    caracteristicas = registrar_caracteristicas(animales)
+    print(f"\nCaracterísticas registradas ({len(caracteristicas)}): {', '.join(caracteristicas)}")
 
-    ARCHIVO_DATOS.write_text(
-        json.dumps(datos, indent=4, ensure_ascii=False),
-        encoding="utf-8"
-    )
-
-    print(f"Archivo creado: {ARCHIVO_DATOS}")
-    print("\nValores calculados:")
-
-    for animal in datos["animales"]:
-        print(f"{animal['nombre']:15} {animal['valor_agregado']}")
+    guardar(animales, caracteristicas)
+    print(f"\nArchivo '{ARCHIVO_SALIDA}' creado correctamente.")
 
 
 if __name__ == "__main__":
