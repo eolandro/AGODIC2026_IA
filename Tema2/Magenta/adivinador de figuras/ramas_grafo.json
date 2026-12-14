@@ -1,0 +1,80 @@
+{
+    "inicio": "lados",
+    "nodos": {
+        "lados": {
+            "pregunta": "¿Cuántos lados tiene?",
+            "opciones": {
+                "0": "curva",
+                "3": "triangulo",
+                "4": "cuadrilatero",
+                "5": "Pentágono",
+                "6": "Hexágono",
+                "7": "Heptágono",
+                "8": "Octágono"
+            }
+        },
+        "curva": {
+            "pregunta": "¿Tiene radio constante?",
+            "opciones": {
+                "si": "Círculo",
+                "no": "Elipse"
+            }
+        },
+        "triangulo": {
+            "pregunta": "¿Todos sus lados son iguales?",
+            "opciones": {
+                "si": "Triángulo equilátero",
+                "no": "triangulo_recto"
+            }
+        },
+        "triangulo_recto": {
+            "pregunta": "¿Tiene un ángulo de 90 grados?",
+            "opciones": {
+                "si": "Triángulo rectángulo",
+                "no": "triangulo_dos"
+            }
+        },
+        "triangulo_dos": {
+            "pregunta": "¿Tiene dos lados iguales?",
+            "opciones": {
+                "si": "Triángulo isósceles",
+                "no": "Triángulo escaleno"
+            }
+        },
+        "cuadrilatero": {
+            "pregunta": "¿Tiene algún ángulo de 90 grados?",
+            "opciones": {
+                "si": "con_rectos",
+                "no": "sin_rectos"
+            }
+        },
+        "con_rectos": {
+            "pregunta": "¿Todos sus lados son iguales?",
+            "opciones": {
+                "si": "Cuadrado",
+                "no": "cuatro_rectos"
+            }
+        },
+        "cuatro_rectos": {
+            "pregunta": "¿Sus cuatro ángulos son rectos?",
+            "opciones": {
+                "si": "Rectángulo",
+                "no": "Trapecio rectángulo"
+            }
+        },
+        "sin_rectos": {
+            "pregunta": "¿Todos sus lados son iguales?",
+            "opciones": {
+                "si": "Rombo",
+                "no": "paralelos"
+            }
+        },
+        "paralelos": {
+            "pregunta": "¿Tiene dos pares de lados paralelos?",
+            "opciones": {
+                "si": "Romboide",
+                "no": "Trapecio isósceles"
+            }
+        }
+    }
+}

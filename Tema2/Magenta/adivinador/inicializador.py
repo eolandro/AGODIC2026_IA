@@ -1,70 +1,46 @@
-"""
-inicializador.py
-Paso 1 de "Adivina quién": registra los animales y una característica
-distintiva por cada uno, y los guarda en animales.json
-"""
 import json
 
-ARCHIVO_SALIDA = "animales.json"
+ARCHIVO = "animales.json"
 
 
-def pedir_entero(mensaje):
+def pedir_cantidad():
     while True:
-        valor = input(mensaje).strip()
-        if valor.isdigit() and int(valor) > 0:
-            return int(valor)
-        print("  -> Escribe un número entero mayor que 0.")
+        texto = input("¿Cuántos animales vas a registrar? ").strip()
+        if texto.isdecimal() and int(texto) >= 2:
+            return int(texto)
+        print("Escribe un número entero de 2 en adelante.")
 
 
-def pedir_texto_unico(mensaje, ya_registrados):
+def pedir_nuevo(mensaje, registrados):
+    usados = [dato.lower() for dato in registrados]
     while True:
-        texto = input(mensaje).strip()
+        texto = input(mensaje).strip().title()
         if not texto:
-            print("  -> El campo no puede quedar vacío.")
-        elif texto.lower() in [t.lower() for t in ya_registrados]:
-            print("  -> Ese valor ya está registrado, prueba con otro.")
+            print("No puedes dejarlo en blanco.")
+        elif texto.lower() in usados:
+            print("Ese dato ya está registrado, escribe otro.")
         else:
             return texto
 
 
-def registrar_animales():
-    cantidad = pedir_entero("¿Cuántos animales vas a registrar? ")
+def main():
+    cantidad = pedir_cantidad()
+
     animales = []
-    for n in range(1, cantidad + 1):
-        animales.append(pedir_texto_unico(f"  Animal #{n}: ", animales))
-    return animales
+    for numero in range(1, cantidad + 1):
+        animales.append(pedir_nuevo(f"Nombre del animal {numero}: ", animales))
 
-
-def registrar_caracteristicas(animales):
-    print("\nAhora escribe una característica que distinga a cada animal.")
-    print("Usa solo la palabra clave (ej. 'Plumas', 'Salta', 'Bigotes').\n")
+    print("\nAhora escribe una característica (palabra clave) por cada animal.")
     caracteristicas = []
     for animal in animales:
-        caracteristicas.append(
-            pedir_texto_unico(f"  Característica de {animal}: ", caracteristicas)
-        )
-    return caracteristicas
+        mensaje = f"Característica de {animal}: "
+        caracteristicas.append(pedir_nuevo(mensaje, caracteristicas))
 
+    with open(ARCHIVO, "w", encoding="utf-8") as salida:
+        json.dump({"animales": animales, "caracteristicas": caracteristicas},
+                  salida, indent=4, ensure_ascii=False)
 
-def guardar(animales, caracteristicas):
-    datos = {"animales": animales, "caracteristicas": caracteristicas}
-    with open(ARCHIVO_SALIDA, "w", encoding="utf-8") as f:
-        json.dump(datos, f, indent=4, ensure_ascii=False)
-
-
-def main():
-    print("=" * 45)
-    print("   ADIVINA QUIÉN  |  Registro de datos")
-    print("=" * 45)
-
-    animales = registrar_animales()
-    print(f"\nAnimales registrados ({len(animales)}): {', '.join(animales)}")
-
-    caracteristicas = registrar_caracteristicas(animales)
-    print(f"\nCaracterísticas registradas ({len(caracteristicas)}): {', '.join(caracteristicas)}")
-
-    guardar(animales, caracteristicas)
-    print(f"\nArchivo '{ARCHIVO_SALIDA}' creado correctamente.")
+    print(f"\nSe guardó el archivo {ARCHIVO}")
 
 
 if __name__ == "__main__":
